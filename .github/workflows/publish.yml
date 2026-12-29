@@ -3,6 +3,9 @@ name: Publish to PyPI
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - '.github/workflows/deploy.yaml'
+      - '.github/workflows/publish.yml'
   workflow_dispatch:
 
 jobs:
