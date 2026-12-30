@@ -10,6 +10,7 @@ on:
 
 jobs:
   build:
+    if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[hosted-only]')
     name: Build distribution
     runs-on: ubuntu-latest
     outputs:
@@ -92,7 +93,7 @@ jobs:
 
   publish-pypi:
     name: Publish to PyPI
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    if: needs.build.result == 'success' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     needs: build
     runs-on: ubuntu-latest
     environment:
@@ -116,7 +117,7 @@ jobs:
 
   create-release:
     name: Create GitHub Release
-    if: github.event_name == 'push'
+    if: needs.build.result == 'success' && (github.event_name == 'push')
     needs: [build, publish-pypi]
     runs-on: ubuntu-latest
     permissions:
@@ -141,7 +142,7 @@ jobs:
 
   publish-mcp-registry:
     name: Publish to MCP Registry
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    if: needs.build.result == 'success' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     needs: [build, publish-pypi]
     runs-on: ubuntu-latest
     permissions:
@@ -177,7 +178,7 @@ jobs:
 
   publish-vscode:
     name: Publish VS Code Extension
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    if: needs.build.result == 'success' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     needs: [build]
     runs-on: ubuntu-latest
     env:
@@ -258,7 +259,7 @@ jobs:
 
   publish-jetbrains:
     name: Publish JetBrains Plugin
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    if: needs.build.result == 'success' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     needs: [build]
     runs-on: ubuntu-latest
     steps:
@@ -385,7 +386,7 @@ jobs:
 
   publish-dockerhub:
     name: Publish to Docker Hub
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    if: needs.build.result == 'success' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     needs: [build]
     runs-on: ubuntu-latest
     steps:
